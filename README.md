@@ -83,6 +83,8 @@ Three seeds are only enough to say these explanations were *not supported*. They
 
 ## Final architecture (v5 flow policy)
 
+![Vision-DPPO policy loop](docs/figures/web/dppo-pipeline.png)
+
 ```
  64x64 RGB FPV x 2 frames (6 ch) ──► CNN encoder (VisionEncoderV5) ──► spatial map 256x4x4
                                                                         │ (keys/values)
@@ -145,6 +147,8 @@ How to read the tables:
 | D0E1 | off / trainable | 92.2 ± 3.1 | 65.0 ± 2.8 | 2.91 |
 | D1E1 | on / trainable | 90.0 ± 5.4 | 62.9 ± 2.4 | 2.89 |
 
+![Dispersive Loss: -2.2 pp Tier-1, inside the 6.3 pp seed noise](docs/figures/web/dppo-dispersive.png)
+
 **2. Teacher coverage × observation (Table 6).**
 - **T1** adds far-range recovery demonstrations from the PID-CTBR teacher.
 - **O1** replaces the crosshair target with a perspective target. The crosshair stops changing size at far range; the perspective target encodes range.
@@ -176,6 +180,10 @@ What the table shows:
 - **Size of the gain:** 3.3× more parameters lowered cond-IAE by about 0.3 m. The gain is already flattening: M → XL improves by only 0.04 m. XL is still about 39× the oracle error.
 - **Confound:** XL's wider `flow_net` could not reuse the transferred weights, so it was trained from scratch. The XL-vs-S gap therefore mixes capacity with initialisation.
 - **M vs S:** M was partially transferred. Its gap to S (−0.26 m) is inside seed noise (pooled std 0.32 m) (`docs/experiment_report_p2cap_capacity.md`, rung table and verdict).
+
+![Hover error under each intervention vs the state oracle](docs/figures/web/dppo-hover-error.png)
+
+*The three studies side by side: better sensing (T0O1), far-range demonstrations (T1O0) and 3.3× capacity (XL) against the baseline (T0O0) and the state oracle. Same numbers as the tables above.*
 
 **Also in the write-up:**
 - feature-geometry measurements: Dispersive Loss inflates the feature norm instead of raising the effective rank (§6.1, Table 5);
@@ -249,6 +257,9 @@ python -m scripts.evaluate_p2cap_ablation $ORACLE
 # Figures and the HTML/PDF write-up (both read evaluation_results/; see notes below)
 python scripts/make_paper_figures.py
 python scripts/export_paper.py
+
+# Plain-language README/website figures (docs/figures/web/); numbers are copied from the tables above, needs only matplotlib
+python scripts/make_web_figures.py
 ```
 
 Notes on these commands:
@@ -285,7 +296,7 @@ Notes on these commands:
 
 **Draft**
 - Read the PDF: [`docs/paper_negative_result_draft.pdf`](docs/paper_negative_result_draft.pdf). It is also available as [HTML](docs/paper_negative_result_draft.html). Both have the figures embedded.
-- The [Markdown source](docs/paper_negative_result_draft.md) links to `docs/figures/*.png`, but `*.png` is gitignored, so **the images do not render in the `.md` view on GitHub.**
+- The [Markdown source](docs/paper_negative_result_draft.md) links to `docs/figures/*.png`, but `*.png` is gitignored, so **the images do not render in the `.md` view on GitHub.** (The exception is `docs/figures/web/`, the simplified figures used in this README.)
 
 **Known overstatements in the draft.** Where the draft and this README differ, use this README:
 - The draft says "pre-registered". The plans and the results were committed together, so the order in which they were written cannot be proven.

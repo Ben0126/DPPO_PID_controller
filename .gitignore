@@ -51,6 +51,7 @@ logs/*.sh
 
 # Media / artifacts
 *.png
+!docs/figures/web/*.png
 *.pkl
 *.zip
 
